@@ -1,0 +1,34 @@
+# Python sanal ortamı (virtual environment)
+.venv/
+env/
+venv/
+ENV/
+
+# Python derleme ve önbellek dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Dağıtım ve paketleme çıktıları
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# IDE ve editör ayarları
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Donanım ve simülasyon çıktıları
+*.bin
+*.hex
+*.elf
+*.log
+
+# İşletim sistemi kalıntıları
+.DS_Store
+Thumbs.db
