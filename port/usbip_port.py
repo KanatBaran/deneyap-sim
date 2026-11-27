@@ -124,6 +124,7 @@ class UsbipPort:
         self.configuration = 0
         self.line_coding = struct.pack("<IBBB", 115200, 0, 0, 8)  # 115200 8N1
         self.dtr = self.rts = False
+        self.line_events = queue.Queue()  # (dtr, rts) değişimleri, sırasıyla
 
         self.rhport = None   # bağlandığımız sanal USB portu
         self.sock   = None   # çekirdekle konuştuğumuz soket
@@ -190,6 +191,11 @@ class UsbipPort:
         with self.lock:
             self.tx.extend(data)
             self._flush()
+
+    def clear_tx(self):
+        """Henüz gönderilmemiş TX tamponunu temizler (mod geçişinde eski çıktıları atar)."""
+        with self.lock:
+            self.tx.clear()
 
     def close(self):
         if self.rhport is not None:
@@ -299,6 +305,7 @@ class UsbipPort:
             elif req == 0x22:  # SET_CONTROL_LINE_STATE
                 self.dtr = bool(value & 0x01)
                 self.rts = bool(value & 0x02)
+                self.line_events.put((self.dtr, self.rts))
             elif req != 0x23:  # SEND_BREAK dışındakiler desteklenmiyor
                 reply = None
         else:

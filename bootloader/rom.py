@@ -33,8 +33,8 @@ ERR_INVALID_MSG = 0x05
 
 # Çip kimliği
 CHIP_ID_ESP32S3 = 9
-FLASH_SIZE = 4 * 1024 * 1024
-FLASH_JEDEC_ID = 0x1640EF  # Winbond, 4MB (bayt sırası: üretici, tip, boyut)
+FLASH_SIZE = 8 * 1024 * 1024
+FLASH_JEDEC_ID = 0x1740EF  # Winbond, 8MB (bayt sırası: üretici, tip, boyut)
 
 # SPI1 (flash denetleyicisi) yazmaçları
 SPI_BASE = 0x60002000

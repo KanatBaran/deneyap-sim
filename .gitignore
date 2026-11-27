@@ -28,6 +28,7 @@ dist/
 *.hex
 *.elf
 *.log
+tools/
 
 # İşletim sistemi kalıntıları
 .DS_Store

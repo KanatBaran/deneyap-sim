@@ -1,6 +1,6 @@
 # deneyap-sim
 
-Deneyap Kart simülatörü. Temel hedefi, gerçek donanım olmadan Deneyap IDE'nin port listesinde sanal seri port olarak görünmek ve geliştirme/yükleme akışını simüle etmektir.
+Deneyap Kart 1A v2 (ESP32-S3, 8 MB flash) simülatörü. Temel hedefi, gerçek donanım olmadan Deneyap IDE'nin port listesinde sanal seri port olarak görünmek ve geliştirme/yükleme akışını simüle etmektir.
 
 ## Yol Haritası
 

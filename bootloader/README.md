@@ -19,7 +19,7 @@ Sistemin çalışma mantığını kavramak için 3 ana dosya şu şekilde düş�
 | Dosya | Görev |
 | --- | --- |
 | **`slip.py`** | **SLIP Çerçeveleme (Framing):** Paket başlangıç/bitiş sınırlarını (`0xC0`) belirler. Veri içindeki yer başlang/bitiş karakteri ile aynı karakter olan değerlere kaçış karakteri ekler. (`0xDB 0xDC` vb.). |
-| **`rom.py`** | **ESP32-S3 Protokol Taklidi:** SYNC komutlarına yanıt verir, MAC ve JEDEC Flash ID bilgilerini döner, Stub flasher'ı (`OHAI`) kabul eder, zlib ile sıkıştırılmış kod bloklarını sanal 4MB flash'a yazar ve MD5 doğrulaması yapar. |
+| **`rom.py`** | **ESP32-S3 Protokol Taklidi:** SYNC komutlarına yanıt verir, MAC ve JEDEC Flash ID bilgilerini döner, Stub flasher'ı (`OHAI`) kabul eder, zlib ile sıkıştırılmış kod bloklarını sanal 8MB flash (Deneyap Kart 1A v2)'a yazar ve MD5 doğrulaması yapar. |
 | **`run.py`** | **Çalıştırıcı & Orkestrasyon:** Sanal USB portunu veya TCP soketini açar, DTR/RTS pin değişimleriyle kart resetini yakalar ve çıkışta flash içeriğini diske kaydeder. |
 
 <br>
