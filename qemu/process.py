@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import threading
 
+from qemu.gpio import GpioBridge
 from qemu.install import find_qemu_bin
 # ----- ./IMPORTS ----- #
 
@@ -15,7 +16,7 @@ DEFAULT_MACHINE = "esp32s3"
 
 class QemuProcess:
     def __init__(self, on_output, binary=DEFAULT_BINARY, machine=DEFAULT_MACHINE,
-                 log=print):
+                 on_gpio_change=None, log=print):
         self.on_output = on_output  # UART çıkışı (kart -> IDE): callback(bytes)
         self.binary = binary or find_qemu_bin()
         self.machine = machine
@@ -23,13 +24,15 @@ class QemuProcess:
         self.proc = None
         self.tmp = None
         self.flash_path = None
+        self.gpio_sock_path = None
+        self.gpio = GpioBridge(on_pin_change=on_gpio_change, log=log)
 
     @property
     def running(self):
         return self.proc is not None and self.proc.poll() is None
 
-    def command(self, flash_path):
-        return [
+    def command(self, flash_path, gpio_sock_path=None):
+        cmd = [
             self.binary,
             "-M", self.machine,
             "-display", "none",
@@ -37,16 +40,23 @@ class QemuProcess:
             "-serial", "stdio",  # UART0 <-> stdin/stdout
             "-drive", f"file={flash_path},if=mtd,format=raw",
         ]
+        if gpio_sock_path and self.machine == "esp32s3":
+            cmd.extend([
+                "-chardev", f"socket,id=gpio0,path={gpio_sock_path},server=on,wait=off",
+                "-global", "driver=esp32s3.gpio,property=chardev,value=gpio0",
+            ])
+        return cmd
 
     def start(self, flash):
         """Verilen flash içeriğiyle QEMU'yu başlatır."""
         self.stop()
         self.tmp = tempfile.TemporaryDirectory(prefix="deneyap-qemu-")
         self.flash_path = os.path.join(self.tmp.name, "flash.bin")
+        self.gpio_sock_path = os.path.join(self.tmp.name, "gpio.sock")
         with open(self.flash_path, "wb") as f:
             f.write(flash)
 
-        cmd = self.command(self.flash_path)
+        cmd = self.command(self.flash_path, self.gpio_sock_path)
         self.log(f"[qemu] başlatılıyor: {' '.join(cmd)}")
         try:
             self.proc = subprocess.Popen(
@@ -58,6 +68,8 @@ class QemuProcess:
                 f"'{self.binary}' bulunamadı. Kurmak için: python3 -m qemu.install "
                 "(veya --qemu-bin ile yolunu verin)."
             )
+        if self.machine == "esp32s3":
+            self.gpio.connect(self.gpio_sock_path)
         threading.Thread(target=self._pump_stdout, args=(self.proc,), daemon=True).start()
         threading.Thread(target=self._pump_stderr, args=(self.proc,), daemon=True).start()
 
@@ -73,6 +85,7 @@ class QemuProcess:
 
     def stop(self):
         """QEMU'yu durdurur; çalışırken değişen flash içeriğini (NVS vb.) döndürür."""
+        self.gpio.close()
         proc, self.proc = self.proc, None
         flash = None
         if proc:

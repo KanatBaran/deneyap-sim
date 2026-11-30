@@ -20,6 +20,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 INSTALL_DIR = REPO_ROOT / "tools" / "qemu"
+# third_party/qemu (submodule) kaynağından derlenen özel sürüm; varsa öncelikli kullanılır.
+CUSTOM_BUILD_DIR = REPO_ROOT / "tools" / "qemu-deneyap"
 RELEASES_API = "https://api.github.com/repos/espressif/qemu/releases/latest"
 ASSET_PREFIX = "qemu-xtensa-softmmu-"
 
@@ -30,6 +32,11 @@ def _is_exec(path: Path) -> bool:
 
 def find_qemu_bin(install_dir: Path = INSTALL_DIR) -> str:
     """Kurulu qemu-system-xtensa ikilisini arar; bulamazsa 'qemu-system-xtensa' döner."""
+    # 0. Kaynaktan derlenen özel sürüm (tools/qemu-deneyap/)
+    custom = CUSTOM_BUILD_DIR / "bin" / "qemu-system-xtensa"
+    if _is_exec(custom):
+        return str(custom)
+
     # 1. Proje içi tools/qemu/
     if install_dir.exists():
         for candidate in sorted(install_dir.rglob("qemu-system-xtensa")):
