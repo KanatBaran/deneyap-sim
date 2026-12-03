@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from gui.board_widget import BoardWidget
+from gui.board_widget import RGBLED_GPIO, BoardWidget
 from gui.worker import SimulatorWorker
 # ----- ./IMPORTS ----- #
 
@@ -132,8 +132,11 @@ class MainWindow(QMainWindow):
             elif kind == "gpio_state":
                 self.board.set_gpio_state(*args)
             elif kind == "rgb_changed":
-                _, r, g, b = args
-                self.board.set_rgb(r, g, b)
+                pin, r, g, b = args
+                # Sadece dahili LED'i yak; harici pinlerdeki WS2812'ler kartı etkilemesin.
+                # pin == -1: QEMU hedef pini çözemedi, dahili LED kabul et.
+                if pin in (RGBLED_GPIO, -1):
+                    self.board.set_rgb(r, g, b)
             elif kind == "mode_changed":
                 self._on_mode(*args)
             elif kind == "port_ready":

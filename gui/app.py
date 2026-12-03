@@ -21,7 +21,7 @@ from qemu.process import DEFAULT_MACHINE
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Deneyap Kart 1A v2 (ESP32-S3) Masaüstü Simülatörü")
+    ap = argparse.ArgumentParser(description="Deneyap Kart v2 Type-C (ESP32-S3) Masaüstü Simülatörü")
     ap.add_argument("--qemu-bin", default=find_qemu_bin(), help="qemu-system-xtensa yolu")
     ap.add_argument("--machine", default=DEFAULT_MACHINE, help="QEMU makinesi (esp32s3 / esp32)")
     ap.add_argument("--flash", default="flash.bin", help="flash dosyası yolu")

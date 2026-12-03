@@ -41,7 +41,7 @@ Ardından IDE'de portu seçip **Yükle** → **Seri Port Ekranı** açın. QEMU 
 <br>
 
 ## DTR / RTS ve Otomatik Reset Mantığı
-Fiziksel bir ESP32-S3 (Deneyap Kart 1A v2) üzerinde iki adet buton bulunur: **RESET (EN)** ve **BOOT (IO0)**. 
+Fiziksel bir ESP32-S3 (Deneyap Kart v2 Type-C) üzerinde iki adet buton bulunur: **RESET (EN)** ve **BOOT (IO0)**. 
 Geliştirme ortamı (IDE / `esptool`), karta kod yüklerken fiziksel butonlara basamaz. Bunun yerine USB kablosundaki iki seri port kontrol hattını sanal buton gibi sürer:
 * **RTS** ➔ RESET butonuna basılı tutma / bırakma
 * **DTR** ➔ BOOT butonuna basılı tutma / bırakma

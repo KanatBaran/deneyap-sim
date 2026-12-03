@@ -1,8 +1,8 @@
 # Deneyap Simülatörü (deneyap-sim)
 
-Deneyap Kart 1A v2 (ESP32-S3) için geliştirilmiş yazılımsal donanım simülatörüdür.
+Deneyap Kart v2 Type-C (ESP32-S3) için geliştirilmiş yazılımsal donanım simülatörüdür.
 
-Fiziksel bir karta ihtiyaç duymadan; Arduino IDE, Deneyap IDE, PlatformIO veya `esptool` üzerinden kod derleyip doğrudan sanal USB portuna (`/dev/ttyACM0`) yükleme yapmanızı, yüklenen kodu QEMU ESP32-S3 üzerinde çalıştırmanızı ve kart üzerindeki RGB LED, GPIO pinleri ve butonları canlı olarak izlemenizi sağlar.
+Fiziksel bir karta ihtiyaç duymadan; **Deneyap IDE** üzerinden kod derleyip doğrudan sanal USB portuna (`/dev/ttyACM0`) yükleme yapmanızı, yüklenen kodu QEMU ESP32-S3 üzerinde çalıştırmanızı ve kart üzerindeki RGB LED, GPIO pinleri ve butonları canlı olarak izlemenizi sağlar.
 
 <p align="center">
   <img src="images/1.png" alt="Deneyap Simülatörü Masaüstü Arayüzü" width="380" />
@@ -13,7 +13,7 @@ Fiziksel bir karta ihtiyaç duymadan; Arduino IDE, Deneyap IDE, PlatformIO veya 
 * **Sanal USB Portu (CDC-ACM):** Linux çekirdeğinin `vhci-hcd` ve USB/IP altyapısını kullanarak gerçek bir USB donanımı gibi `/dev/ttyACM0` portu oluşturur.
 * **ROM Bootloader Taklidi:** `esptool` protokolünü (SLIP paketleri ve DTR/RTS otomatik reset) taklit ederek doğrudan flash yazılmasını sağlar.
 * **QEMU ESP32-S3 Entegrasyonu:** Yüklenen firmware'i (`flash.bin`) arka planda sanal ESP32-S3 üzerinde çalıştırır; GPIO ve RMT (WS2812) köprüleriyle donanım durumunu anlık olarak arayüze aktarır.
-* **PySide6 Masaüstü Arayüzü:** Özgün vektörel kart görünümü, canlı `HIGH/LOW` pin göstergeleri, dahili RGB LED (`D9 / GPIO48`), tıklanabilir `BOOT (GPKEY)` ve `RESET` butonları ile doğrudan `.bin` yükleme desteği sunar.
+* **PySide6 Masaüstü Arayüzü:** Özgün vektörel kart görünümü, canlı `HIGH/LOW` pin göstergeleri, dahili RGB LED (`RGBLED / GPIO46`), tıklanabilir `BOOT (GPKEY)` ve `RESET` butonları ile doğrudan `.bin` yükleme desteği sunar.
 
 <br>
 
@@ -59,7 +59,7 @@ sudo python3 -m qemu.run
 ## Kullanım
 
 1. `./run.sh` ile simülatörü başlatın; üst çubukta `/dev/ttyACM0` portu görünecektir.
-2. Arduino IDE, Deneyap IDE veya PlatformIO'da kart olarak **Deneyap Kart 1A v2**, port olarak **`/dev/ttyACM0`** seçin.
+2. Deneyap IDE'de kart olarak **Deneyap Kart v2 Type-C** tanımını, port olarak **`/dev/ttyACM0`** seçin.
 3. **Yükle** butonuna basın — kart otomatik olarak indirme (`DOWNLOAD`) moduna geçip yazılımı yazar ve ardından çalışma (`RUN`) modunda başlatır.
 4. Alternatif olarak üst çubuktaki **Flash Yükle (.bin)** butonuyla hazır bir firmware dosyasını doğrudan yükleyebilirsiniz.
 5. Kart üzerindeki **BOOT** butonu çalışma sırasında `GPKEY (GPIO0)` olarak, **RESET** butonu ise kartı yeniden başlatmak için kullanılabilir.
@@ -77,7 +77,6 @@ deneyap-sim/
 ├── bootloader/         # ESP32-S3 ROM bootloader (SLIP / esptool) taklidi
 ├── port/               # Linux vhci-hcd tabanlı sanal USB CDC-ACM portu (/dev/ttyACM0)
 ├── scripts/            # Özel QEMU derleme betiği (build_qemu.sh)
-├── examples/           # Örnek Arduino/Deneyap test kodları
 └── images/             # Dokümantasyon görselleri
 ```
 
@@ -86,7 +85,7 @@ deneyap-sim/
 ## Yasal Uyarı
 
 * **Bağımsız Proje:** Bu proje tamamen bağımsız ve resmi olmayan bir açık kaynak yazılımdır. **Türkiye Teknoloji Takımı Vakfı (T3 Vakfı)**, **Deneyap**, **Espressif Systems** veya **Arduino** ile herhangi bir resmi bağı, iş birliği, ortaklığı, onayı ya da sponsorluğu bulunmamaktadır.
-* **Ticari Markalar:** Bu depoda geçen "Deneyap", "Deneyap Kart", "Deneyap Kart 1A v2", "T3 Vakfı", "ESP32-S3", "Espressif" ve "Arduino" gibi marka, ürün ve donanım adları ilgili hak sahiplerinin tescilli ticari markalarıdır. Bu ifadeler yalnızca yazılımın hedeflediği donanım uyumluluğunu tanımlamak amacıyla bilgilendirme niteliğinde kullanılmıştır.
+* **Ticari Markalar:** Bu depoda geçen "Deneyap", "Deneyap Kart", "Deneyap Kart v2", "T3 Vakfı", "ESP32-S3", "Espressif" ve "Arduino" gibi marka, ürün ve donanım adları ilgili hak sahiplerinin tescilli ticari markalarıdır. Bu ifadeler yalnızca yazılımın hedeflediği donanım uyumluluğunu tanımlamak amacıyla bilgilendirme niteliğinde kullanılmıştır.
 * **Telif Hakkı ve İçerik:** Bu depo; resmi Deneyap/T3 Vakfı logolarını, tescilli görsellerini, kapalı kaynak yazılımlarını veya ESP32-S3'ün telifli dahili ROM/firmware ikililerini **içermez ve dağıtmaz**. Simülatör yalnızca kamuya açık protokolleri (USB CDC-ACM, SLIP/`esptool`) uygular ve açık kaynak QEMU paketini kullanıcının kendi talebiyle harici kaynaktan indirir.
 * **Sorumluluk Reddi:** Yazılım yalnızca eğitim, araştırma ve geliştirme amaçlı olarak, açık veya zımni hiçbir garanti verilmeksizin **"olduğu gibi" (as-is)** sunulmaktadır. Uygulama Linux çekirdek modülleri (`vhci-hcd`, USB/IP) ve yönetici (`sudo`) yetkisi kullandığından; çalıştırılmasından doğabilecek her türlü sistem, veri veya donanım sorumluluğu tamamen kullanıcıya aittir.
 * **Hak Sahiplerine Not:** Bu depodaki herhangi bir ifade, adlandırma veya içeriğin telif ya da marka haklarınızı ihlal ettiğini düşünüyorsanız, lütfen bir GitHub Issue açarak veya doğrudan depo sahibiyle iletişime geçerek bildiriniz; ilgili içerik en kısa sürede incelenip düzeltilecek veya kaldırılacaktır.

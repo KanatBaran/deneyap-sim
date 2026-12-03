@@ -1,6 +1,6 @@
 # Bootloader Modülü
 
-Bu modül, ESP32-S3 çipinin fabrikasyon **ROM Bootloader (Download Mode)** davranışını taklit eder. Deneyap IDE veya Arduino IDE üzerinden *"Yükle"* (Upload) butonuna basıldığında arka planda çalışan `esptool` yükleme aracı ile el sıkışır, kart kimliğini tanıtır ve derlenen kodu sanal flash hafızaya (`flash.bin`) kaydeder.
+Bu modül, ESP32-S3 çipinin fabrikasyon **ROM Bootloader (Download Mode)** davranışını taklit eder. Deneyap IDE üzerinden *"Yükle"* (Upload) butonuna basıldığında arka planda çalışan `esptool` yükleme aracı ile el sıkışır, kart kimliğini tanıtır ve derlenen kodu sanal flash hafızaya (`flash.bin`) kaydeder.
 
 <br>
 
@@ -19,7 +19,7 @@ Sistemin çalışma mantığını kavramak için 3 ana dosya şu şekilde düş�
 | Dosya | Görev |
 | --- | --- |
 | **`slip.py`** | **SLIP Çerçeveleme (Framing):** Paket başlangıç/bitiş sınırlarını (`0xC0`) belirler. Veri içindeki yer başlang/bitiş karakteri ile aynı karakter olan değerlere kaçış karakteri ekler. (`0xDB 0xDC` vb.). |
-| **`rom.py`** | **ESP32-S3 Protokol Taklidi:** SYNC komutlarına yanıt verir, MAC ve JEDEC Flash ID bilgilerini döner, Stub flasher'ı (`OHAI`) kabul eder, zlib ile sıkıştırılmış kod bloklarını sanal 8MB flash (Deneyap Kart 1A v2)'a yazar ve MD5 doğrulaması yapar. |
+| **`rom.py`** | **ESP32-S3 Protokol Taklidi:** SYNC komutlarına yanıt verir, MAC ve JEDEC Flash ID bilgilerini döner, Stub flasher'ı (`OHAI`) kabul eder, zlib ile sıkıştırılmış kod bloklarını sanal 8MB flash (Deneyap Kart v2 Type-C)'a yazar ve MD5 doğrulaması yapar. |
 | **`run.py`** | **Çalıştırıcı & Orkestrasyon:** Sanal USB portunu veya TCP soketini açar, DTR/RTS pin değişimleriyle kart resetini yakalar ve çıkışta flash içeriğini diske kaydeder. |
 
 <br>
@@ -43,7 +43,7 @@ Yükleme işlemi tamamlanıp bootloader kapatıldığında (`Ctrl+C` veya SIGINT
 
 ## Neden esptool?
 
-Deneyap Kart'ların üzerinde Espressif üretimi ESP32 (veya ESP32-S3) mikrodenetleyicisi bulunur. Deneyap IDE veya Arduino IDE'de *"Yükle"* (Upload) butonuna basıldığında IDE kodu doğrudan porta yazmaz; arka planda Espressif'in resmi yükleme aracı olan **`esptool`**'u çalıştırır. 
+Deneyap Kart'ların üzerinde Espressif üretimi ESP32 (veya ESP32-S3) mikrodenetleyicisi bulunur. Deneyap IDE'de *"Yükle"* (Upload) butonuna basıldığında IDE kodu doğrudan porta yazmaz; arka planda Espressif'in resmi yükleme aracı olan **`esptool`**'u çalıştırır. 
 
 Simülatörümüzün IDE ile kusursuz anlaşabilmesi için karşı tarafta `esptool`'un beklediği el sıkışma, komut-cevap ve SLIP protokolünü taklit etmesi gerekir.
 

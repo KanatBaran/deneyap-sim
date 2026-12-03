@@ -1,9 +1,9 @@
 """
-Etkileşimli vektörel Deneyap Kart 1A v2 (ESP32-S3 Type-C) görsel bileşeni.
+Etkileşimli vektörel Deneyap Kart v2 Type-C (ESP32-S3) görsel bileşeni.
 
 Tamamen özgün, telifsiz QPainter vektör çizimidir:
   - Üstte ESP32-S3 modülü ve anten bölgesi
-  - Ortada parlayan (glow) dahili WS2812 RGB LED (GPIO48 / D9) ve IMU çipi
+  - Ortada parlayan (glow) dahili WS2812 RGB LED (RGBLED / GPIO46) ve IMU çipi
   - Altta USB Type-C portu, tıklanabilir RESET ve BOOT (GPKEY / GPIO0) butonları
   - Sol ve sağda 16'şar pin header (canlı HIGH/LOW göstergesi + tıklayarak giriş verme)
 """
@@ -34,7 +34,14 @@ class PinDef:
     kind: str = "io"     # "io", "pwr", "gnd", "rst"
 
 
-# Deneyap Kart 1A v2 fiziksel pin dizilimi (variants/deneyapkart1Av2/pins_arduino.h)
+# Dahili RGB LED'in bağlı olduğu GPIO (header'a çıkmaz).
+# Deneyap IDE kart çekirdeğinde RGBLED = SOC_GPIO_PIN_COUNT(49) + 46 = 95 olarak tanımlıdır.
+RGBLED_GPIO = 46
+# BOOT butonu (GPKEY) GPIO0'a bağlıdır; header'a çıkmaz.
+GPKEY_GPIO = 0
+
+# Deneyap Kart v2 Type-C fiziksel pin dizilimi.
+# GPIO numaraları fiziksel kart üzerinde pins_arduino.h makroları yazdırılarak doğrulandı.
 LEFT_PINS: List[PinDef] = [
     PinDef("EN", None, "rst"),
     PinDef("A0", 4),
@@ -45,10 +52,10 @@ LEFT_PINS: List[PinDef] = [
     PinDef("A5", 16),
     PinDef("A6", 17),
     PinDef("A7", 18),
-    PinDef("D15", 0),   # GPKEY / BOOT
-    PinDef("D14", 8),
-    PinDef("D13", 3),
-    PinDef("D12", 10),
+    PinDef("D15", 8),
+    PinDef("D14", 9),
+    PinDef("D13", 10),
+    PinDef("D12", 11),
     PinDef("BAT", None, "pwr"),
     PinDef("5V", None, "pwr"),
     PinDef("GND", None, "gnd"),
@@ -65,7 +72,7 @@ RIGHT_PINS: List[PinDef] = [
     PinDef("D6", 40),
     PinDef("D7", 39),
     PinDef("D8", 38),
-    PinDef("D9", 48),   # RGBLED
+    PinDef("D9", 48),
     PinDef("SDA", 47),  # D10
     PinDef("SCL", 21),  # D11
     PinDef("3V3", None, "pwr"),
