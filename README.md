@@ -76,6 +76,7 @@ deneyap-sim/
 ├── qemu/               # QEMU süreç yönetimi, GPIO/RMT köprüleri ve otomatik kurucu
 ├── bootloader/         # ESP32-S3 ROM bootloader (SLIP / esptool) taklidi
 ├── port/               # Linux vhci-hcd tabanlı sanal USB CDC-ACM portu (/dev/ttyACM0)
+├── examples/           # Gerçek kartta ve simülatörde doğrulanmış örnek projeler
 ├── scripts/            # Özel QEMU derleme betiği (build_qemu.sh)
 └── images/             # Dokümantasyon görselleri
 ```
