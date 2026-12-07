@@ -22,7 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 INSTALL_DIR = REPO_ROOT / "tools" / "qemu"
 # third_party/qemu (submodule) kaynağından derlenen özel sürüm; varsa öncelikli kullanılır.
 CUSTOM_BUILD_DIR = REPO_ROOT / "tools" / "qemu-deneyap"
-RELEASES_API = "https://api.github.com/repos/espressif/qemu/releases/latest"
+RELEASES_API = "https://api.github.com/repos/KanatBaran/deneyap-qemu/releases/latest"
 ASSET_PREFIX = "qemu-xtensa-softmmu-"
 
 
