@@ -1,0 +1,3 @@
+# Masaüstü arayüzü (GUI) bağımlılıkları.
+# Python 3.10 uyumluluğu için 6.8.3 sürümü sabitlenmiştir.
+PySide6==6.8.3

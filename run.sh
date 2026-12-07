@@ -13,7 +13,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV="$ROOT/.venv"
 VENV_PY="$VENV/bin/python3"
 SETUP_STAMP="$VENV/.deneyap_sim_ready"
-PYSIDE_VERSION="6.8.3"
+REQUIREMENTS="$ROOT/requirements.txt"
 
 FORCE_CHECK=0
 NO_USB=0
@@ -55,11 +55,10 @@ check_and_setup() {
         fi
     fi
 
-    # 3. PySide6 (sabitlenmiş sürüm; örn. 6.12 Python 3.10 ile uyumsuz)
-    if ! "$VENV_PY" -c "import PySide6, sys; sys.exit(PySide6.__version__ != '$PYSIDE_VERSION')" 2>/dev/null; then
-        info "PySide6==$PYSIDE_VERSION kuruluyor..."
-        "$VENV_PY" -m pip install --upgrade pip >/dev/null
-        "$VENV_PY" -m pip install "PySide6==$PYSIDE_VERSION"
+    # 3. Python bağımlılıkları (requirements.txt)
+    if [ "$FORCE_CHECK" -eq 1 ] || [ ! -f "$SETUP_STAMP" ] || [ "$REQUIREMENTS" -nt "$SETUP_STAMP" ] || ! "$VENV_PY" -c "import PySide6" 2>/dev/null; then
+        info "Python bağımlılıkları kontrol ediliyor (requirements.txt)..."
+        "$VENV_PY" -m pip install -q -r "$REQUIREMENTS"
     fi
 
     # 4. QEMU (qemu-system-xtensa) kontrolü
@@ -86,8 +85,8 @@ check_and_setup() {
     info "Tüm kontroller tamam."
 }
 
-# İlk çalıştırmada (damga .venv içinde) veya --check verildiyse kontrol et
-if [ "$FORCE_CHECK" -eq 1 ] || [ ! -f "$SETUP_STAMP" ]; then
+# İlk çalıştırmada, requirements.txt güncellendiyse veya --check verildiyse kontrol et
+if [ "$FORCE_CHECK" -eq 1 ] || [ ! -f "$SETUP_STAMP" ] || [ "$REQUIREMENTS" -nt "$SETUP_STAMP" ]; then
     check_and_setup
 fi
 
