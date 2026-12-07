@@ -38,9 +38,10 @@ info() { echo "[run] $*"; }
 err()  { echo "[run] HATA: $*" >&2; }
 
 check_and_setup() {
-    info "Bağımlılıklar kontrol ediliyor..."
+    info "İlk kurulum / bağımlılık kontrolü başlıyor..."
 
     # 1. Python 3
+    info "[1/5] Python 3 kontrol ediliyor..."
     if ! command -v python3 >/dev/null 2>&1; then
         err "python3 bulunamadı. Kurmak için: sudo apt install python3 python3-venv"
         exit 1
@@ -48,41 +49,48 @@ check_and_setup() {
 
     # 2. Sanal ortam (.venv)
     if [ ! -x "$VENV_PY" ]; then
-        info ".venv oluşturuluyor..."
+        info "[2/5] Python sanal ortamı (.venv) oluşturuluyor..."
         if ! python3 -m venv "$VENV"; then
             err "python3 -m venv başarısız. Kurmak için: sudo apt install python3-venv"
             exit 1
         fi
+    else
+        info "[2/5] Sanal ortam hazır: $VENV"
     fi
 
     # 3. Python bağımlılıkları (requirements.txt)
     if [ "$FORCE_CHECK" -eq 1 ] || [ ! -f "$SETUP_STAMP" ] || [ "$REQUIREMENTS" -nt "$SETUP_STAMP" ] || ! "$VENV_PY" -c "import PySide6" 2>/dev/null; then
-        info "Python bağımlılıkları kontrol ediliyor (requirements.txt)..."
-        "$VENV_PY" -m pip install -q -r "$REQUIREMENTS"
+        info "[3/5] Python paketleri kuruluyor (requirements.txt — ilk seferde PySide6 ~200 MB indirilir)..."
+        "$VENV_PY" -m pip install -r "$REQUIREMENTS"
+    else
+        info "[3/5] Python paketleri hazır."
     fi
 
     # 4. QEMU (qemu-system-xtensa) kontrolü
     local qemu_bin
     qemu_bin="$(cd "$ROOT" && "$VENV_PY" -c "from qemu.install import find_qemu_bin; print(find_qemu_bin())")"
     if [ ! -x "$qemu_bin" ] && ! command -v "$qemu_bin" >/dev/null 2>&1; then
-        info "qemu-system-xtensa bulunamadı, Espressif QEMU indiriliyor..."
+        info "[4/5] qemu-system-xtensa bulunamadı, Deneyap QEMU indiriliyor..."
         (cd "$ROOT" && "$VENV_PY" -m qemu.install)
     else
-        info "QEMU hazır: $qemu_bin"
+        info "[4/5] QEMU hazır: $qemu_bin"
     fi
 
     # 5. Linux vhci-hcd çekirdek modülü kontrolü (USB modu için)
-    if [ "$NO_USB" -eq 0 ] && [ ! -d /sys/devices/platform/vhci_hcd.0 ]; then
-        if ! modinfo vhci-hcd >/dev/null 2>&1; then
+    if [ "$NO_USB" -eq 0 ]; then
+        info "[5/5] Linux vhci-hcd (sanal USB) çekirdek modülü kontrol ediliyor..."
+        if [ ! -d /sys/devices/platform/vhci_hcd.0 ] && ! modinfo vhci-hcd >/dev/null 2>&1; then
             err "'vhci-hcd' çekirdek modülü bulunamadı."
             err "Kurmak için: sudo apt install linux-modules-extra-$(uname -r)"
             err "Veya USB olmadan denemek için: ./run.sh --no-usb"
             exit 1
         fi
+    else
+        info "[5/5] USB kontrolü atlandı (--no-usb)."
     fi
 
     touch "$SETUP_STAMP"
-    info "Tüm kontroller tamam."
+    info "Kurulum tamamlandı, arayüz başlatılıyor..."
 }
 
 # İlk çalıştırmada, requirements.txt güncellendiyse veya --check verildiyse kontrol et

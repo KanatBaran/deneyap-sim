@@ -110,7 +110,7 @@ def install(force: bool = False) -> Path:
         print(f"[install] QEMU zaten kurulu: {existing}")
         return existing
 
-    print("[install] Espressif QEMU son sürümü sorgulanıyor...")
+    print("[install] Deneyap QEMU son sürümü sorgulanıyor...")
     tag, name, url = fetch_latest_asset()
     print(f"[install] sürüm: {tag} ({name})")
 
