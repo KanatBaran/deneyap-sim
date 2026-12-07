@@ -1,4 +1,9 @@
-# Deneyap Simülatörü (deneyap-sim)
+# Deneyap Simülatörü
+
+![Ubuntu](https://img.shields.io/badge/Tested%20on-Ubuntu%2022.04%20LTS-E95420?logo=ubuntu&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![ESP32-S3](https://img.shields.io/badge/Target-ESP32--S3-E7352C?logo=espressif&logoColor=white)
+![PySide6](https://img.shields.io/badge/GUI-PySide6%20(Qt6)-41CD52?logo=qt&logoColor=white)
 
 Deneyap Kart v2 Type-C (ESP32-S3) için geliştirilmiş yazılımsal donanım simülatörüdür.
 
@@ -45,11 +50,11 @@ sudo python3 -m qemu.run
 
 ### 3. QEMU Kurulumu (İsteğe Bağlı / Manuel)
 
-* Hazır Espressif QEMU paketini indirmek için:
+* GPIO ve RMT destekli hazır **Deneyap QEMU** paketini indirmek için:
   ```bash
   python3 -m qemu.install
   ```
-* GPIO ve RMT köprü destekli özel QEMU sürümünü kaynaktan (`third_party/qemu`) derlemek için:
+* Aynı sürümü yerelde kaynaktan (`third_party/qemu`) derlemek için:
   ```bash
   ./scripts/build_qemu.sh
   ```
@@ -72,6 +77,7 @@ sudo python3 -m qemu.run
 ```text
 deneyap-sim/
 ├── run.sh              # Tek komutluk kurulum kontrol ve GUI başlatıcı
+├── requirements.txt    # Python bağımlılıkları (PySide6)
 ├── gui/                # PySide6 masaüstü arayüzü, vektörel kart ve arka plan işçisi
 ├── qemu/               # QEMU süreç yönetimi, GPIO/RMT köprüleri ve otomatik kurucu
 ├── bootloader/         # ESP32-S3 ROM bootloader (SLIP / esptool) taklidi
