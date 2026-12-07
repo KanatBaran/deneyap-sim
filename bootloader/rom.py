@@ -68,6 +68,18 @@ class RomBootloader:
         self.write_ptr = 0
         self.inflater = None
 
+    def load(self, path):
+        """Flash içeriğini dosyadan yükler; kısa dosyalar 0xFF ile tamamlanır."""
+        with open(path, "rb") as f:
+            data = f.read(FLASH_SIZE + 1)
+        if len(data) > FLASH_SIZE:
+            raise ValueError(f"flash dosyası çok büyük (> {FLASH_SIZE} bayt): {path}")
+        self.flash[:] = data + b"\xFF" * (FLASH_SIZE - len(data))
+
+    def save(self, path):
+        with open(path, "wb") as f:
+            f.write(self.flash)
+
     def feed(self, data):
         out = bytearray()
         for packet in self.slip.feed(data):

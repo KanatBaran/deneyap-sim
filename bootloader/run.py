@@ -65,8 +65,7 @@ def run_tcp(bl, tcp_port, dump):
 
 def save(bl, path):
     if path:
-        with open(path, "wb") as f:
-            f.write(bl.flash)
+        bl.save(path)
         print(f"[sim] flash içeriği kaydedildi: {path}")
 
 

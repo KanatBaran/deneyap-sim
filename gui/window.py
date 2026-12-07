@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from gui.board_widget import RGBLED_GPIO, BoardWidget
 from gui.worker import SimulatorWorker
+from qemu.sim import DOWNLOAD, IDLE, RUN
 # ----- ./IMPORTS ----- #
 
 DARK_STYLESHEET = """
@@ -49,6 +50,13 @@ QPushButton:pressed {
 }
 """
 
+# Mod rozeti: mod -> (yazı, arka plan, ön plan)
+BADGE_STYLES = {
+    RUN: ("RUN", "#14532d", "#22c55e"),
+    DOWNLOAD: ("DOWNLOAD", "#7c2d12", "#fb923c"),
+    IDLE: ("IDLE", "#1e293b", "#94a3b8"),
+}
+
 
 class MainWindow(QMainWindow):
     def __init__(self, worker: SimulatorWorker):
@@ -77,10 +85,10 @@ class MainWindow(QMainWindow):
         tb_lay.setContentsMargins(12, 8, 12, 8)
         tb_lay.setSpacing(10)
 
-        self.mode_badge = QLabel("IDLE")
+        self.mode_badge = QLabel()
         self.mode_badge.setAlignment(Qt.AlignCenter)
         self.mode_badge.setMinimumWidth(92)
-        self._style_badge("idle")
+        self._style_badge(IDLE)
 
         self.port_label = QLabel("Port: hazırlanıyor...")
         self.port_label.setStyleSheet("color: #94a3b8; font-family: Monospace;")
@@ -98,11 +106,8 @@ class MainWindow(QMainWindow):
         board_panel.setObjectName("Panel")
         board_lay = QVBoxLayout(board_panel)
         board_lay.setContentsMargins(10, 10, 10, 10)
-        board_lay.setSpacing(8)
-
         self.board = BoardWidget()
-        board_lay.addWidget(self.board, stretch=1)
-
+        board_lay.addWidget(self.board)
         root.addWidget(board_panel, stretch=1)
 
     # ----- Sinyal bağlantıları ----- #
@@ -138,13 +143,10 @@ class MainWindow(QMainWindow):
                 if pin in (RGBLED_GPIO, -1):
                     self.board.set_rgb(r, g, b)
             elif kind == "mode_changed":
-                self._on_mode(*args)
+                self._style_badge(args[0])
+                self.board.set_powered(args[0] != IDLE)
             elif kind == "port_ready":
                 self.port_label.setText(f"Port: {args[0]}")
-
-    def _on_mode(self, mode: str):
-        self._style_badge(mode)
-        self.board.set_powered(mode != "idle")
 
     def _choose_flash(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -154,12 +156,7 @@ class MainWindow(QMainWindow):
             self.worker.load_flash_file(path)
 
     def _style_badge(self, mode: str):
-        styles = {
-            "run": ("RUN", "#14532d", "#22c55e"),
-            "download": ("DOWNLOAD", "#7c2d12", "#fb923c"),
-            "idle": ("IDLE", "#1e293b", "#94a3b8"),
-        }
-        text, bg, fg = styles.get(mode, (mode.upper(), "#1e293b", "#94a3b8"))
+        text, bg, fg = BADGE_STYLES[mode]
         self.mode_badge.setText(text)
         self.mode_badge.setStyleSheet(
             f"background-color: {bg}; color: {fg}; border: 1px solid {fg}; "

@@ -30,32 +30,24 @@ def _is_exec(path: Path) -> bool:
     return path.is_file() and os.access(path, os.X_OK)
 
 
-def find_qemu_bin(install_dir: Path = INSTALL_DIR) -> str:
+def _find_in(root: Path, newest_first: bool = False):
+    """root altındaki ilk çalıştırılabilir qemu-system-xtensa'yı döndürür (yoksa None)."""
+    if root.exists():
+        for candidate in sorted(root.rglob("qemu-system-xtensa"), reverse=newest_first):
+            if _is_exec(candidate):
+                return candidate
+    return None
+
+
+def find_qemu_bin() -> str:
     """Kurulu qemu-system-xtensa ikilisini arar; bulamazsa 'qemu-system-xtensa' döner."""
-    # 0. Kaynaktan derlenen özel sürüm (tools/qemu-deneyap/)
-    custom = CUSTOM_BUILD_DIR / "bin" / "qemu-system-xtensa"
-    if _is_exec(custom):
-        return str(custom)
-
-    # 1. Proje içi tools/qemu/
-    if install_dir.exists():
-        for candidate in sorted(install_dir.rglob("qemu-system-xtensa")):
-            if _is_exec(candidate):
-                return str(candidate)
-
-    # 2. Sistem PATH
-    system_bin = shutil.which("qemu-system-xtensa")
-    if system_bin:
-        return system_bin
-
-    # 3. ESP-IDF araç dizini (~/.espressif/tools/qemu-xtensa)
-    idf_root = Path.home() / ".espressif" / "tools" / "qemu-xtensa"
-    if idf_root.exists():
-        for candidate in sorted(idf_root.rglob("qemu-system-xtensa"), reverse=True):
-            if _is_exec(candidate):
-                return str(candidate)
-
-    return "qemu-system-xtensa"
+    found = (
+        _find_in(CUSTOM_BUILD_DIR)                       # 0. kaynaktan derlenen özel sürüm
+        or _find_in(INSTALL_DIR)                         # 1. proje içi tools/qemu/
+        or shutil.which("qemu-system-xtensa")            # 2. sistem PATH
+        or _find_in(Path.home() / ".espressif" / "tools" / "qemu-xtensa", newest_first=True)  # 3. ESP-IDF
+    )
+    return str(found or "qemu-system-xtensa")
 
 
 def _platform_suffix() -> str:
@@ -110,13 +102,13 @@ def _download(url: str, dest_file: Path) -> None:
     print()
 
 
-def install(dest: Path = INSTALL_DIR, force: bool = False) -> Path:
+def install(force: bool = False) -> Path:
     """Espressif QEMU paketini tools/qemu/ altına indirir ve açar."""
-    if not force and dest.exists():
-        existing = [p for p in dest.rglob("qemu-system-xtensa") if _is_exec(p)]
-        if existing:
-            print(f"[install] QEMU zaten kurulu: {existing[0]}")
-            return existing[0]
+    dest = INSTALL_DIR
+    existing = None if force else _find_in(dest)
+    if existing:
+        print(f"[install] QEMU zaten kurulu: {existing}")
+        return existing
 
     print("[install] Espressif QEMU son sürümü sorgulanıyor...")
     tag, name, url = fetch_latest_asset()
@@ -142,12 +134,12 @@ def install(dest: Path = INSTALL_DIR, force: bool = False) -> Path:
             shutil.rmtree(dest)
         shutil.move(str(src_root), str(dest))
 
-    bins = [p for p in dest.rglob("qemu-system-xtensa") if _is_exec(p)]
-    if not bins:
+    qemu_bin = _find_in(dest)
+    if not qemu_bin:
         raise RuntimeError(f"Kurulum tamamlandı ancak {dest} içinde qemu-system-xtensa bulunamadı.")
 
-    print(f"[install] kurulum tamamlandı: {bins[0]}")
-    return bins[0]
+    print(f"[install] kurulum tamamlandı: {qemu_bin}")
+    return qemu_bin
 
 
 def main() -> None:

@@ -9,6 +9,7 @@ Yüklenen programı (`flash.bin`) sanal ESP32-S3 üzerinde **gerçekten çalış
 | Dosya | Görev |
 | --- | --- |
 | `install.py` | Espressif QEMU hazır paketini `tools/qemu/` altına indirir ve kurulu ikiliyi otomatik bulur |
+| `bridge.py` | QEMU `esp32s3.gpio` ve `esp32s3.rmt` (WS2812 RGB) Unix soket köprüleri |
 | `reset.py` | DTR/RTS dizisinden download / normal boot kararı |
 | `process.py` | QEMU sürecini başlatır/durdurur, UART'ı borularla köprüler, değişen flash'ı geri okur |
 | `sim.py` | Mod makinesi: download ⇄ run |
@@ -34,7 +35,7 @@ Alternatif olarak kendiniz de kurabilirsiniz (<https://github.com/espressif/qemu
 sudo python3 -m qemu.run
 ```
 
-`run.py` sırasıyla `tools/qemu/`, sistem `PATH` ve `~/.espressif/tools/qemu-xtensa/` içinde `qemu-system-xtensa` arar. Farklı bir yol vermek isterseniz `--qemu-bin /yol/qemu-system-xtensa` kullanabilirsiniz.
+`run.py` sırasıyla `tools/qemu-deneyap/`, `tools/qemu/`, sistem `PATH` ve `~/.espressif/tools/qemu-xtensa/` içinde `qemu-system-xtensa` arar. Farklı bir yol vermek isterseniz `--qemu-bin /yol/qemu-system-xtensa` kullanabilirsiniz.
 
 Ardından IDE'de portu seçip **Yükle** → **Seri Port Ekranı** açın. QEMU bulunamazsa simülatör çökmez; yükleme yine çalışır, sadece program çalıştırılmaz.
 

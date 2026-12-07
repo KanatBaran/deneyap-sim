@@ -160,7 +160,7 @@ class UsbipPort:
         except PermissionError as exc:
             self.close()
             raise PermissionError(
-                "vhci_hcd bağlama yetkisi yok. `sudo python3 -m port.port_logger` ile çalıştırın."
+                "vhci_hcd bağlama yetkisi yok. root yetkisi (sudo) ile çalıştırın."
             ) from exc
         finally:
             kernel_sock.close()

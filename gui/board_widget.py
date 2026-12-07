@@ -5,12 +5,12 @@ Tamamen özgün, telifsiz QPainter vektör çizimidir:
   - Üstte ESP32-S3 modülü ve anten bölgesi
   - Ortada parlayan (glow) dahili WS2812 RGB LED (RGBLED / GPIO46) ve IMU çipi
   - Altta USB Type-C portu, tıklanabilir RESET ve BOOT (GPKEY / GPIO0) butonları
-  - Sol ve sağda 16'şar pin header (canlı HIGH/LOW göstergesi + tıklayarak giriş verme)
+  - Sol ve sağda 16'şar pin header (canlı HIGH/LOW göstergesi)
 """
 
 # ----- IMPORTS ----- #
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Optional
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (
@@ -42,7 +42,7 @@ GPKEY_GPIO = 0
 
 # Deneyap Kart v2 Type-C fiziksel pin dizilimi.
 # GPIO numaraları fiziksel kart üzerinde pins_arduino.h makroları yazdırılarak doğrulandı.
-LEFT_PINS: List[PinDef] = [
+LEFT_PINS = [
     PinDef("EN", None, "rst"),
     PinDef("A0", 4),
     PinDef("A1", 5),
@@ -61,7 +61,7 @@ LEFT_PINS: List[PinDef] = [
     PinDef("GND", None, "gnd"),
 ]
 
-RIGHT_PINS: List[PinDef] = [
+RIGHT_PINS = [
     PinDef("GND", None, "gnd"),
     PinDef("D0", 1),
     PinDef("D1", 2),
@@ -88,6 +88,16 @@ CANVAS_H = 580.0
 BOARD_X = (CANVAS_W - BOARD_W) / 2.0
 BOARD_Y = 20.0
 
+# Pin header yerleşimi: (pin, ped_x, ped_y, sol_taraf_mı)
+PIN_LAYOUT = [
+    (pin, x, BOARD_Y + 46.0 + i * 22.0, is_left)
+    for pins, x, is_left in (
+        (LEFT_PINS, BOARD_X + 10, True),
+        (RIGHT_PINS, BOARD_X + BOARD_W - 10, False),
+    )
+    for i, pin in enumerate(pins)
+]
+
 
 class BoardWidget(QWidget):
     """Etkileşimli vektörel geliştirme kartı."""
@@ -100,23 +110,23 @@ class BoardWidget(QWidget):
         self.on_boot_pressed = None
         self.on_boot_released = None
         self.on_reset_clicked = None
-        self.on_pin_input_toggled = None  # callback(gpio: int, level: 0 | 1 | None)
 
-        self._rgb: Tuple[int, int, int] = (0, 0, 0)
-        self._powered: bool = True
-        self._boot_down: bool = False
-        self._reset_down: bool = False
+        self._rgb = (0, 0, 0)
+        self._powered = True
+        self._boot_down = False
+        self._reset_down = False
 
         # GPIO durumları
-        self._in_mask: int = 0
-        self._enable_mask: int = 0
-        self._forced_inputs: Dict[int, int] = {}  # gpio -> 0 veya 1
+        self._in_mask = 0
+        self._enable_mask = 0
 
-        # Hitbox'lar (sanal koordinatta)
+        # Hitbox'lar (sanal koordinatta); pin kutusu ped'in dış tarafına doğru uzanır
         self._reset_rect = QRectF(BOARD_X + 26, BOARD_Y + BOARD_H - 54, 34, 34)
         self._boot_rect = QRectF(BOARD_X + BOARD_W - 60, BOARD_Y + BOARD_H - 54, 34, 34)
-        self._pin_rects: List[Tuple[QRectF, PinDef]] = []
-        self._build_pin_rects()
+        self._pin_rects = [
+            (QRectF(px - 34 if is_left else px - 10, py - 9, 44, 18), pin)
+            for pin, px, py, is_left in PIN_LAYOUT
+        ]
 
     # ----- Dış API ----- #
     def set_rgb(self, r: int, g: int, b: int):
@@ -145,7 +155,7 @@ class BoardWidget(QWidget):
         self.update()
 
     # ----- Koordinat dönüşümü ----- #
-    def _transform(self) -> Tuple[float, float, float]:
+    def _transform(self):
         sx = self.width() / CANVAS_W
         sy = self.height() / CANVAS_H
         scale = min(sx, sy)
@@ -156,19 +166,6 @@ class BoardWidget(QWidget):
     def _to_virtual(self, pt: QPointF) -> QPointF:
         scale, ox, oy = self._transform()
         return QPointF((pt.x() - ox) / scale, (pt.y() - oy) / scale)
-
-    def _build_pin_rects(self):
-        self._pin_rects.clear()
-        start_y = BOARD_Y + 46.0
-        step_y = 22.0
-        for i, pin in enumerate(LEFT_PINS):
-            cy = start_y + i * step_y
-            rect = QRectF(BOARD_X - 24, cy - 9, 44, 18)
-            self._pin_rects.append((rect, pin))
-        for i, pin in enumerate(RIGHT_PINS):
-            cy = start_y + i * step_y
-            rect = QRectF(BOARD_X + BOARD_W - 20, cy - 9, 44, 18)
-            self._pin_rects.append((rect, pin))
 
     # ----- Fare etkileşimi ----- #
     def mousePressEvent(self, event):
@@ -342,35 +339,76 @@ class BoardWidget(QWidget):
         cx = BOARD_X + BOARD_W / 2.0
         cy = BOARD_Y + 236.0
         r, g, b = self._rgb
-        brightness = max(r, g, b)
+        peak = max(r, g, b)
 
         # Etiket
         p.setPen(QColor(255, 255, 255, 210))
         p.setFont(QFont("Monospace", 7, QFont.Bold))
         p.drawText(QRectF(cx - 20, cy - 26, 40, 13), Qt.AlignCenter, "RGB")
 
-        # Parlama (glow) efekti
-        if brightness > 0:
-            glow_r = 24.0 + (brightness / 255.0) * 28.0
-            rad = QRadialGradient(QPointF(cx, cy), glow_r)
-            rad.setColorAt(0.0, QColor(r, g, b, min(230, 90 + brightness)))
-            rad.setColorAt(0.45, QColor(r, g, b, min(140, brightness // 2)))
-            rad.setColorAt(1.0, QColor(r, g, b, 0))
+        # İnsan gözü LED parlaklığını logaritmik algılar (örn. 100/255 gerçekte oldukça parlaktır).
+        # Rengi canlı tutmak için tonu tam doygunluğa (vr, vg, vb) çıkarıp parlaklığı gamma ile ölçekle.
+        level = (peak / 255.0) ** 0.45 if peak > 0 else 0.0
+        if peak > 0:
+            scale = 255.0 / peak
+            vr, vg, vb = int(r * scale), int(g * scale), int(b * scale)
+
+            # Dış hale (PCB üzerine yayılan ışık)
+            glow_r = 28.0 + level * 38.0
+            halo = QRadialGradient(QPointF(cx, cy), glow_r)
+            halo.setColorAt(0.0, QColor(vr, vg, vb, int(235 * level)))
+            halo.setColorAt(0.45, QColor(vr, vg, vb, int(135 * level)))
+            halo.setColorAt(1.0, QColor(vr, vg, vb, 0))
             p.setPen(Qt.NoPen)
-            p.setBrush(QBrush(rad))
+            p.setBrush(QBrush(halo))
             p.drawEllipse(QPointF(cx, cy), glow_r, glow_r)
 
-        # 5050 beyaz SMD gövde
+        # 5050 beyaz SMD gövde (yanarken hafifçe LED rengini alır)
         body = QRectF(cx - 12, cy - 12, 24, 24)
+        if peak > 0:
+            tint = 0.25 * level
+            body_color = QColor(
+                int(238 + (vr - 238) * tint),
+                int(241 + (vg - 241) * tint),
+                int(245 + (vb - 245) * tint),
+            )
+        else:
+            body_color = QColor("#eef1f5")
         p.setPen(QPen(QColor("#d0d4dc"), 1.2))
-        p.setBrush(QColor("#eef1f5"))
+        p.setBrush(body_color)
         p.drawRoundedRect(body, 3, 3)
 
-        # İç LED lensi
-        lens_color = QColor(r, g, b) if brightness > 0 else QColor("#c5cbd4")
-        p.setPen(QPen(QColor("#9aa2ae"), 0.8))
-        p.setBrush(lens_color)
+        # İç LED lensi (ortası sıcak/parlak çekirdekli)
+        if peak > 0:
+            hot = 0.65 * level
+            core = QColor(
+                int(vr + (255 - vr) * hot),
+                int(vg + (255 - vg) * hot),
+                int(vb + (255 - vb) * hot),
+            )
+            rim_k = 0.55 + 0.45 * level
+            rim = QColor(int(vr * rim_k), int(vg * rim_k), int(vb * rim_k))
+            lens = QRadialGradient(QPointF(cx, cy), 8.5)
+            lens.setColorAt(0.0, core)
+            lens.setColorAt(0.55, QColor(vr, vg, vb))
+            lens.setColorAt(1.0, rim)
+            p.setPen(QPen(QColor(vr, vg, vb, 180), 0.9))
+            p.setBrush(QBrush(lens))
+        else:
+            p.setPen(QPen(QColor("#9aa2ae"), 0.8))
+            p.setBrush(QColor("#c5cbd4"))
         p.drawEllipse(QPointF(cx, cy), 8.0, 8.0)
+
+        # Gövde kenarına taşan yumuşak ön parlama (bloom)
+        if peak > 0:
+            bloom_r = 16.0 + level * 14.0
+            bloom = QRadialGradient(QPointF(cx, cy), bloom_r)
+            bloom.setColorAt(0.0, QColor(255, 255, 255, int(110 * level)))
+            bloom.setColorAt(0.4, QColor(vr, vg, vb, int(125 * level)))
+            bloom.setColorAt(1.0, QColor(vr, vg, vb, 0))
+            p.setPen(Qt.NoPen)
+            p.setBrush(QBrush(bloom))
+            p.drawEllipse(QPointF(cx, cy), bloom_r, bloom_r)
 
     def _draw_connectors(self, p: QPainter):
         # Sol alt: JST-PH batarya konnektörü (beyaz)
@@ -445,17 +483,9 @@ class BoardWidget(QWidget):
         p.drawEllipse(QPointF(cx, cy), 3.5, 3.5)
 
     def _draw_pins(self, p: QPainter):
-        start_y = BOARD_Y + 46.0
-        step_y = 22.0
         p.setFont(QFont("Monospace", 7, QFont.Bold))
-
-        for i, pin in enumerate(LEFT_PINS):
-            cy = start_y + i * step_y
-            self._draw_single_pin(p, BOARD_X + 10, cy, pin, is_left=True)
-
-        for i, pin in enumerate(RIGHT_PINS):
-            cy = start_y + i * step_y
-            self._draw_single_pin(p, BOARD_X + BOARD_W - 10, cy, pin, is_left=False)
+        for pin, px, py, is_left in PIN_LAYOUT:
+            self._draw_single_pin(p, px, py, pin, is_left)
 
     def _draw_single_pin(self, p: QPainter, px: float, py: float, pin: PinDef, is_left: bool):
         # Altın/gümüş lehim pedi
@@ -469,11 +499,8 @@ class BoardWidget(QWidget):
             bit = 1 << pin.gpio
             high = bool(self._in_mask & bit)
             is_out = bool(self._enable_mask & bit)
-            forced = pin.gpio in self._forced_inputs
 
-            if forced:
-                color = QColor("#38bdf8") if high else QColor("#f59e0b")
-            elif high:
+            if high:
                 color = QColor("#22c55e") if is_out else QColor("#4ade80")
             else:
                 color = QColor("#334155")
