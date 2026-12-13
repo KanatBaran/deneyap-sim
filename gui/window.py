@@ -3,7 +3,7 @@
 # ----- IMPORTS ----- #
 import queue
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer
 from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
@@ -11,11 +11,13 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QPushButton,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
 from gui.board_widget import RGBLED_GPIO, BoardWidget
+from gui.physical_window import PhysicalBoardWindow, make_eye_icon
 from gui.worker import SimulatorWorker
 from qemu.sim import DOWNLOAD, IDLE, RUN
 # ----- ./IMPORTS ----- #
@@ -48,6 +50,20 @@ QPushButton:pressed {
     background-color: #1d4ed8;
     border-color: #3b82f6;
 }
+QToolButton#EyeButton {
+    background-color: #212836;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px;
+}
+QToolButton#EyeButton:hover {
+    background-color: #2c3648;
+    border-color: #475569;
+}
+QToolButton#EyeButton:pressed {
+    background-color: #1d4ed8;
+    border-color: #3b82f6;
+}
 """
 
 # Mod rozeti: mod -> (yazı, arka plan, ön plan)
@@ -65,6 +81,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Deneyap Simülatörü — ESP32-S3")
         self.resize(480, 720)
         self.setStyleSheet(DARK_STYLESHEET)
+
+        self._physical = None  # Fiziksel kart modu penceresi (ilk kullanımda oluşturulur)
 
         self._build_ui()
         self._connect_signals()
@@ -95,9 +113,20 @@ class MainWindow(QMainWindow):
 
         self.btn_load = QPushButton("Flash Yükle (.bin)")
 
+        self.btn_eye = QToolButton()
+        self.btn_eye.setObjectName("EyeButton")
+        self.btn_eye.setIcon(make_eye_icon())
+        self.btn_eye.setIconSize(QSize(20, 20))
+        self.btn_eye.setCursor(Qt.PointingHandCursor)
+        self.btn_eye.setToolTip(
+            "Fiziksel kart modu — yalnızca kartı göster\n"
+            "Sürükle: taşı • Ctrl+Tekerlek: boyutlandır • Esc / sağ tık: geri dön"
+        )
+
         tb_lay.addWidget(self.mode_badge)
         tb_lay.addWidget(self.port_label)
         tb_lay.addStretch()
+        tb_lay.addWidget(self.btn_eye)
         tb_lay.addWidget(self.btn_load)
         root.addWidget(topbar)
 
@@ -108,6 +137,7 @@ class MainWindow(QMainWindow):
         board_lay.setContentsMargins(10, 10, 10, 10)
         self.board = BoardWidget()
         board_lay.addWidget(self.board)
+        self._board_lay = board_lay
         root.addWidget(board_panel, stretch=1)
 
     # ----- Sinyal bağlantıları ----- #
@@ -119,6 +149,7 @@ class MainWindow(QMainWindow):
 
         # Üst çubuk -> Worker
         self.btn_load.clicked.connect(self._choose_flash)
+        self.btn_eye.clicked.connect(self._enter_physical_mode)
 
         # Worker -> GUI (ana iş parçacığında güvenli kuyruk okuma)
         self._poll_timer = QTimer(self)
@@ -155,6 +186,35 @@ class MainWindow(QMainWindow):
         if path:
             self.worker.load_flash_file(path)
 
+    # ----- Fiziksel kart modu ----- #
+    def _enter_physical_mode(self):
+        if self._physical is None:
+            self._physical = PhysicalBoardWindow()
+            self._physical.exit_requested.connect(self._exit_physical_mode)
+            self._physical.quit_requested.connect(self.close)
+
+        # Kartın ekrandaki yerini al, ana pencereden fiziksel pencereye taşı
+        top_left = self.board.mapToGlobal(QPoint(0, 0))
+        rect = QRect(top_left, self.board.size())
+        self._board_lay.removeWidget(self.board)
+        self._physical.attach_board(self.board, rect)
+        self.hide()
+        self._physical.show()
+        self._physical.raise_()
+        self._physical.activateWindow()
+
+    def _exit_physical_mode(self):
+        if self._physical is None or not self._physical.isVisible():
+            return
+        board = self._physical.detach_board()
+        self._physical.hide()
+        if board is not None:
+            self._board_lay.addWidget(board)
+            board.show()
+        self.show()
+        self.raise_()
+        self.activateWindow()
+
     def _style_badge(self, mode: str):
         text, bg, fg = BADGE_STYLES[mode]
         self.mode_badge.setText(text)
@@ -164,6 +224,8 @@ class MainWindow(QMainWindow):
         )
 
     def closeEvent(self, event):
+        if self._physical is not None:
+            self._physical.close_from_app()
         self._poll_timer.stop()
         self.worker.stop_sim()
         self.worker.join(timeout=3.0)

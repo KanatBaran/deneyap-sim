@@ -19,6 +19,7 @@ Fiziksel bir karta ihtiyaç duymadan; **Deneyap IDE** üzerinden kod derleyip do
 * **ROM Bootloader Taklidi:** `esptool` protokolünü (SLIP paketleri ve DTR/RTS otomatik reset) taklit ederek doğrudan flash yazılmasını sağlar.
 * **QEMU ESP32-S3 Entegrasyonu:** Yüklenen firmware'i (`flash.bin`) arka planda sanal ESP32-S3 üzerinde çalıştırır; GPIO ve RMT (WS2812) köprüleriyle donanım durumunu anlık olarak arayüze aktarır.
 * **PySide6 Masaüstü Arayüzü:** Özgün vektörel kart görünümü, canlı `HIGH/LOW` pin göstergeleri, dahili RGB LED (`RGBLED / GPIO46`), tıklanabilir `BOOT (GPKEY)` ve `RESET` butonları ile doğrudan `.bin` yükleme desteği sunar.
+* **Fiziksel Kart Modu:** Tek tıkla simülatör arayüzünü tamamen gizleyip masaüstünde şeffaf arka plan üzerinde yalnızca kartı göstererek gerçek bir kart duruyormuş hissi verir.
 
 <br>
 
@@ -68,6 +69,20 @@ sudo python3 -m qemu.run
 3. **Yükle** butonuna basın — kart otomatik olarak indirme (`DOWNLOAD`) moduna geçip yazılımı yazar ve ardından çalışma (`RUN`) modunda başlatır.
 4. Alternatif olarak üst çubuktaki **Flash Yükle (.bin)** butonuyla hazır bir firmware dosyasını doğrudan yükleyebilirsiniz.
 5. Kart üzerindeki **BOOT** butonu çalışma sırasında `GPKEY (GPIO0)` olarak, **RESET** butonu ise kartı yeniden başlatmak için kullanılabilir.
+
+### Fiziksel Kart Modu
+
+Üst çubukta **Flash Yükle** butonunun solundaki **göz ikonuna** tıklandığında simülatör penceresi; pencere çerçevesi, `RUN` / `DOWNLOAD` rozeti, port yazısı ve **Flash Yükle** butonu dahil tamamen gizlenir. Masaüstünde şeffaf arka plan üzerinde yalnızca kart ve gölgesi kalır. RESET / BUTON tuşları, RGB LED, güç LED'i ve pin göstergeleri bu modda da çalışmaya devam eder.
+
+| İşlem | Kontrol |
+| --- | --- |
+| Kartı taşımak | Kartın boş bir yerinden tutup sürükleyin |
+| Boyutlandırmak | `Ctrl` + fare tekerleği |
+| Simülatör arayüzüne dönmek | `Esc` tuşu veya sağ tık → **Simülatör arayüzüne dön** |
+| Her zaman üstte tutmak | Sağ tık → **Her zaman üstte** |
+| Uygulamayı kapatmak | Sağ tık → **Kapat** veya `Alt` + `F4` |
+
+> **Not:** Linux'ta arka planın şeffaf görünebilmesi için masaüstünde pencere efektlerini sağlayan bileşenin (compositor) açık olması gerekir. GNOME ve KDE'de varsayılan olarak açıktır; kapalıysa kartın arkası siyah görünür.
 
 
 <br>

@@ -200,6 +200,7 @@ class BoardWidget(QWidget):
     # ----- Fare etkileşimi ----- #
     def mousePressEvent(self, event):
         if event.button() != Qt.LeftButton:
+            event.ignore()
             return
         pt = self._to_virtual(event.position())
         if self._boot_rect.contains(pt):
@@ -212,6 +213,9 @@ class BoardWidget(QWidget):
             self._reset_down = True
             self.update()
             return
+        # Etkileşimli bir öğeye denk gelmedi: üst pencereye bırak
+        # (fiziksel kart modunda kartı sürüklemek için kullanılır).
+        event.ignore()
 
     def mouseReleaseEvent(self, event):
         if event.button() != Qt.LeftButton:
