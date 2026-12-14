@@ -1,0 +1,14 @@
+{
+  "description": "GPKEY (GPIO0) serbestken yeşil [0, 150, 0] yanar, basılı tutulduğunda söner",
+  "changes_only": true,
+  "setup": [
+    {"set": [0, 150, 0], "hold_ms": 150}
+  ],
+  "loop": [
+    {"gpio": {"pin": 0, "level": 0}},
+    {"set": [0, 0, 0], "hold_ms": 200},
+    {"gpio": {"pin": 0, "level": 1}},
+    {"set": [0, 150, 0], "hold_ms": 150}
+  ],
+  "loop_repeat": 2
+}

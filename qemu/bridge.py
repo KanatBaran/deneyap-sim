@@ -63,6 +63,9 @@ class LineSocketClient:
     def handle_line(self, parts):
         raise NotImplementedError
 
+    def on_connected(self):
+        pass
+
     # ----- İç ----- #
     def _open(self, sock_path, timeout):
         """QEMU soketi oluşturana kadar bağlanmayı dener."""
@@ -89,6 +92,7 @@ class LineSocketClient:
                 sock.close()
                 return
             self._sock = sock
+        self.on_connected()
         try:
             with sock.makefile("rb") as lines:
                 for raw in lines:
@@ -114,12 +118,39 @@ class GpioBridge(LineSocketClient):
         super().__init__(log)
         self.on_pin_change = on_pin_change  # callback(pin, level, is_output)
         self.on_state = on_state            # callback(out_mask, enable_mask, in_mask)
+        # Deneyap Kart v2 Type-C PCB'sinde GPKEY (GPIO0) harici pull-up direncine sahiptir;
+        # basılı değilken pinMode(GPKEY, INPUT) ile de HIGH okunur.
+        self._inputs = {0: 1}
+
+    @staticmethod
+    def _fmt_in(pin, level):
+        return f"IN {pin} {'Z' if level is None else int(bool(level))}"
+
+    def on_connected(self):
+        with self._lock:
+            if not self._sock or not self._inputs:
+                return
+            payload = "".join(f"{self._fmt_in(p, lvl)}\n" for p, lvl in self._inputs.items()) + "DUMP\n"
+            try:
+                self._sock.sendall(payload.encode("ascii"))
+            except OSError:
+                pass
 
     def set_input(self, pin, level):
         """Harici pin seviyesi: 0 = LOW, 1 = HIGH, None = serbest (High-Z, pull-up/down)."""
         if not 0 <= pin < GPIO_COUNT:
             raise ValueError(f"Geçersiz GPIO pini: {pin}")
-        self.send(f"IN {pin} {'Z' if level is None else int(bool(level))}")
+        line = self._fmt_in(pin, level)
+        with self._lock:
+            if level is None:
+                self._inputs.pop(pin, None)
+            else:
+                self._inputs[pin] = int(bool(level))
+            if self._sock:
+                try:
+                    self._sock.sendall(f"{line}\n".encode("ascii"))
+                except OSError:
+                    pass
 
     def handle_line(self, parts):
         if parts[0] == "GPIO" and len(parts) == 4 and self.on_pin_change:

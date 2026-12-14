@@ -36,6 +36,8 @@ class QemuProcess:
         cmd = [
             self.binary,
             "-M", "esp32s3",
+            "-m", "8M",  # Deneyap Kart v2 Type-C: 8 MB Octal PSRAM
+            "-global", "driver=ssi_psram,property=is_octal,value=true",
             "-display", "none",
             "-monitor", "none",
             "-serial", "stdio",  # UART0 <-> stdin/stdout

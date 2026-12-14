@@ -1,0 +1,76 @@
+name: Örnek Proje Testleri
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: examples-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DENEYAP_INDEX_URL: https://raw.githubusercontent.com/deneyapkart/deneyapkart-arduino-core/master/package_deneyapkart_index.json
+  DENEYAP_CORE_VERSION: "2.1.1"
+
+jobs:
+  test-examples:
+    name: Derle ve QEMU'da Doğrula
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: QEMU sistem bağımlılıklarını kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpixman-1-0 libgcrypt20
+
+      - name: arduino-cli kur
+        uses: arduino/setup-arduino-cli@v2
+        with:
+          version: "1.x"
+
+      - name: Deneyap Arduino çekirdeğini önbellekten al
+        id: cache-core
+        uses: actions/cache@v4
+        with:
+          path: ~/.arduino15
+          key: deneyap-core-${{ runner.os }}-${{ env.DENEYAP_CORE_VERSION }}
+
+      - name: Deneyap Arduino çekirdeğini kur
+        if: steps.cache-core.outputs.cache-hit != 'true'
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls "${{ env.DENEYAP_INDEX_URL }}"
+          arduino-cli core update-index
+          arduino-cli core install "deneyap:esp32@${{ env.DENEYAP_CORE_VERSION }}"
+
+      - name: Deneyap QEMU'yu önbellekten al
+        id: cache-qemu
+        uses: actions/cache@v4
+        with:
+          path: tools/qemu
+          key: deneyap-qemu-${{ runner.os }}-v1
+
+      - name: Deneyap QEMU'yu indir
+        if: steps.cache-qemu.outputs.cache-hit != 'true'
+        run: python3 -m qemu.install
+
+      - name: Örnekleri derle ve simülatörde test et
+        run: python3 -m tests.run_examples --retries 2
+
+      - name: RGB iz kayıtlarını (trace) arşivle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: example-rgb-traces
+          path: build/example-tests/*.trace.csv
+          if-no-files-found: ignore

@@ -4,6 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![ESP32-S3](https://img.shields.io/badge/Target-ESP32--S3-E7352C?logo=espressif&logoColor=white)
 ![PySide6](https://img.shields.io/badge/GUI-PySide6%20(Qt6)-41CD52?logo=qt&logoColor=white)
+[![Örnek Proje Testleri](https://github.com/KanatBaran/deneyap-sim/actions/workflows/examples.yml/badge.svg)](https://github.com/KanatBaran/deneyap-sim/actions/workflows/examples.yml)
 
 Deneyap Kart v2 Type-C (ESP32-S3) için geliştirilmiş yazılımsal donanım simülatörüdür.
 
@@ -98,6 +99,8 @@ deneyap-sim/
 ├── bootloader/         # ESP32-S3 ROM bootloader (SLIP / esptool) taklidi
 ├── port/               # Linux vhci-hcd tabanlı sanal USB CDC-ACM portu (/dev/ttyACM0)
 ├── examples/           # Gerçek kartta ve simülatörde doğrulanmış örnek projeler
+├── tests/              # Otomatik test çalıştırıcısı ve örnek beklenti dosyaları (expectations/)
+├── .github/workflows/  # GitHub Actions CI iş akışı (examples.yml)
 ├── scripts/            # Özel QEMU derleme betiği (build_qemu.sh)
 └── images/             # Dokümantasyon görselleri
 ```

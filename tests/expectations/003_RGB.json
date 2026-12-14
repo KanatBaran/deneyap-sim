@@ -1,0 +1,22 @@
+{
+  "description": "6 renkte nefes efekti (0→150→0, 12 ms/adım), renkler arası 200 ms, tur sonu 800 ms mola",
+  "setup": [
+    {"set": [0, 0, 0], "hold_ms": 0}
+  ],
+  "loop": [
+    {"ramp": {"from": [0, 0, 0], "to": [150, 0, 0], "steps": 151, "step_ms": 12}, "hold_ms": 12},
+    {"ramp": {"from": [150, 0, 0], "to": [0, 0, 0], "steps": 151, "step_ms": 12}, "hold_ms": 212},
+    {"ramp": {"from": [0, 0, 0], "to": [0, 150, 0], "steps": 151, "step_ms": 12}, "hold_ms": 12},
+    {"ramp": {"from": [0, 150, 0], "to": [0, 0, 0], "steps": 151, "step_ms": 12}, "hold_ms": 212},
+    {"ramp": {"from": [0, 0, 0], "to": [0, 0, 150], "steps": 151, "step_ms": 12}, "hold_ms": 12},
+    {"ramp": {"from": [0, 0, 150], "to": [0, 0, 0], "steps": 151, "step_ms": 12}, "hold_ms": 212},
+    {"ramp": {"from": [0, 0, 0], "to": [150, 150, 0], "steps": 151, "step_ms": 12}, "hold_ms": 12},
+    {"ramp": {"from": [150, 150, 0], "to": [0, 0, 0], "steps": 151, "step_ms": 12}, "hold_ms": 212},
+    {"ramp": {"from": [0, 0, 0], "to": [0, 150, 150], "steps": 151, "step_ms": 12}, "hold_ms": 12},
+    {"ramp": {"from": [0, 150, 150], "to": [0, 0, 0], "steps": 151, "step_ms": 12}, "hold_ms": 212},
+    {"ramp": {"from": [0, 0, 0], "to": [150, 0, 150], "steps": 151, "step_ms": 12}, "hold_ms": 12},
+    {"ramp": {"from": [150, 0, 150], "to": [0, 0, 0], "steps": 151, "step_ms": 12}, "hold_ms": 212},
+    {"set": [0, 0, 0], "hold_ms": 800}
+  ],
+  "loop_repeat": 1
+}

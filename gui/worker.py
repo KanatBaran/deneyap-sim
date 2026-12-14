@@ -48,7 +48,7 @@ class SimulatorWorker(threading.Thread):
         self.qemu.gpio.set_input(GPKEY_GPIO, 0)
 
     def release_boot(self):
-        self.qemu.gpio.set_input(GPKEY_GPIO, None)  # High-Z: INPUT_PULLUP ile HIGH'a döner
+        self.qemu.gpio.set_input(GPKEY_GPIO, 1)  # PCB harici pull-up direnci ile HIGH'a döner
 
     def reset_board(self):
         self._commands.put(self._reset)

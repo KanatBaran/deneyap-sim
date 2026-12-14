@@ -1,0 +1,20 @@
+{
+  "description": "Trafik lambası (Kırmızı → Sarı → Yeşil, 1.5 sn) ve 4× kırmızı/mavi polis çakarı (120 ms)",
+  "setup": [
+    {"set": [0, 0, 0], "hold_ms": 0}
+  ],
+  "loop": [
+    {"set": [120, 0, 0], "hold_ms": 1500},
+    {"set": [120, 120, 0], "hold_ms": 1500},
+    {"set": [0, 120, 0], "hold_ms": 1500},
+    {
+      "repeat": 4,
+      "steps": [
+        {"set": [120, 0, 0], "hold_ms": 120},
+        {"set": [0, 0, 120], "hold_ms": 120}
+      ]
+    },
+    {"set": [0, 0, 0], "hold_ms": 800}
+  ],
+  "loop_repeat": 1
+}
